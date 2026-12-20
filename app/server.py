@@ -5,7 +5,7 @@ import time
 import shutil
 import asyncio
 import logging
-from aiohttp import web, ClientSession, WSMsgType
+from aiohttp import web, ClientSession, ClientTimeout, WSMsgType
 from watchfiles import awatch
 from metadata import process_metadata, read_existing_tags
 import lookup
@@ -17,6 +17,10 @@ METUBE_URL = os.environ.get('METUBE_URL', 'http://metube:8081')
 DOWNLOAD_DIR = os.environ.get('DOWNLOAD_DIR', '/downloads')
 LIBRARY_DIR = os.environ.get('LIBRARY_DIR', '/music')
 LISTEN_PORT = int(os.environ.get('PORT', '3010'))
+# Set at image build time from VERSION and the commit (see Dockerfile).
+APP_VERSION = os.environ.get('APP_VERSION', 'dev')
+APP_BUILD = os.environ.get('APP_BUILD', '')
+APP_BUILD_DATE = os.environ.get('APP_BUILD_DATE', '')
 AUDIO_EXTENSIONS = {'.mp3', '.m4a', '.opus', '.ogg', '.flac', '.wav'}
 IMAGE_EXTENSIONS = {'.jpg', '.jpeg', '.png', '.webp', '.gif'}
 # When the download folder lives inside a Navidrome library, drop a blank
@@ -577,6 +581,25 @@ async def proxy_metube_ws(request):
     return ws_client
 
 
+# --- Version ---
+
+async def api_version(request):
+    """This image's version and the MeTube version it proxies."""
+    metube = None
+    try:
+        async with ClientSession() as session:
+            async with session.get(f"{METUBE_URL}/version", timeout=ClientTimeout(total=3)) as resp:
+                if resp.status == 200:
+                    metube = (await resp.json(content_type=None)).get('version')
+    except Exception as e:
+        log.debug(f"MeTube version unavailable: {e}")
+    if APP_VERSION == 'dev' and APP_BUILD:
+        version = f"dev-{APP_BUILD}"
+    else:
+        version = APP_VERSION
+    return web.json_response({'version': version, 'build': APP_BUILD, 'date': APP_BUILD_DATE, 'metube': metube})
+
+
 # --- Main page ---
 
 async def index(request):
@@ -594,6 +617,7 @@ app = web.Application()
 # Tagger routes
 app.router.add_get('/', index)
 app.router.add_get('/tagger/ws', websocket_handler)
+app.router.add_get('/tagger/version', api_version)
 app.router.add_get('/tagger/files', api_files)
 app.router.add_post('/tagger/tag', api_tag)
 app.router.add_post('/tagger/move', api_move)
@@ -614,6 +638,7 @@ app.on_startup.append(start_watcher)
 app.on_cleanup.append(stop_watcher)
 
 if __name__ == '__main__':
+    log.info(f"metube-mod {APP_VERSION} {APP_BUILD}".rstrip())
     log.info(f"Starting tagger on port {LISTEN_PORT}, proxying MeTube at {METUBE_URL}")
     log.info(f"Download folder: {DOWNLOAD_DIR}  |  Library root: {LIBRARY_DIR}")
     web.run_app(app, host='0.0.0.0', port=LISTEN_PORT)

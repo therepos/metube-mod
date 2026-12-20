@@ -52,7 +52,7 @@ LLM_TIMEOUT = float(os.environ.get('LLM_TIMEOUT', '20'))
 ITUNES_URL = 'https://itunes.apple.com/search'
 ACOUSTID_URL = 'https://api.acoustid.org/v2/lookup'
 MB_URL = 'https://musicbrainz.org/ws/2/recording'
-USER_AGENT = 'metube-tag/1.0 ( https://github.com/therepos/metube-tag )'
+USER_AGENT = f"metube-mod/{os.environ.get('APP_VERSION', 'dev')} ( https://github.com/therepos/metube-mod )"
 
 # --- text helpers -----------------------------------------------------------
 
