@@ -5,9 +5,9 @@ that fills in title, artist and album and moves songs into the music library.
 
 ## Usage
 
-Deploy `metube-compose.yml` with docker compose. Settings come from environment
-variables; fill in `metube.env` and load it in Portainer (Stack → Environment
-variables → Load variables from .env file). Never commit real keys to this public repo.
+Deploy `metube-compose.yml` with docker compose; change the `/mnt/sec` paths and
+port 3203 to suit. Settings come from environment variables; fill in `metube.env`
+and load it in Portainer (Stack → Environment variables → Load variables from .env file). Never commit real keys to this public repo.
 
 ### Version
 
