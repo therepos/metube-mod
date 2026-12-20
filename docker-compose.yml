@@ -19,7 +19,7 @@ services:
     image: ghcr.io/therepos/metube-tag:latest
     container_name: metube-tag
     ports:
-      - "3010:3010"
+      - "3203:3010"
     environment:
       # Staging folder the overlay lists/renames, and the library root it moves files into.
       # Both live under the single /music mount so a move is an intra-volume rename.
