@@ -1,5 +1,3 @@
-# Generic stack: MeTube plus the metube-mod tagger in front of it.
-# Change the host paths and port to suit; variables come from metube.env.
 services:
   metube:
     image: ghcr.io/alexta69/metube:latest
@@ -8,15 +6,20 @@ services:
       # Deleting a completed download from the MeTube UI also removes the file on disk.
       - DELETE_FILE_ON_TRASHCAN=true
     volumes:
-      - ./music/downloads:/downloads
-      - ./metube-config:/downloads/.metube
+      - /mnt/sec/media/music/downloads:/downloads
+      - /mnt/sec/apps/metube/config:/downloads/.metube
     restart: unless-stopped
+    security_opt:
+      - apparmor=unconfined
+      - seccomp=unconfined
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
 
   tagger:
     image: ghcr.io/therepos/metube-mod:latest
     container_name: metube-mod
     ports:
-      - "3010:3010"
+      - "3203:3010"
     environment:
       # Staging folder the overlay lists/renames, and the library root it moves files into.
       # Both live under the single /music mount so a move is an intra-volume rename.
@@ -26,26 +29,31 @@ services:
       - ENSURE_NDIGNORE=true
       # Remove leftover yt-dlp thumbnails with no matching audio (orphaned covers).
       - CLEAN_ORPHAN_THUMBS=true
-      # PIN needed to move files into the library or delete them (blank = no PIN).
-      - ADMIN_PIN=${ADMIN_PIN:-}
       # Auto-fill title/artist/album. Order: audio fingerprint (AcoustID) -> iTunes
       # -> local LLM filename split -> MusicBrainz -> "Artist - Title" filename split.
+      # PIN needed to move files into the library or delete them (blank = no PIN).
+      - ADMIN_PIN=${ADMIN_PIN:-}  # hint: e.g. 1234
       - AUTO_LOOKUP=${AUTO_LOOKUP:-true}
       # iTunes storefront(s) to search, in order (e.g. us,sg,tw).
       - LOOKUP_COUNTRIES=${LOOKUP_COUNTRIES:-us,sg}
       # Seconds between iTunes searches (iTunes allows ~20/min).
       - ITUNES_INTERVAL=${ITUNES_INTERVAL:-3}
       # Free key from https://acoustid.org/new-application (blank = skip fingerprinting).
-      - ACOUSTID_KEY=${ACOUSTID_KEY:-}
+      - ACOUSTID_KEY=${ACOUSTID_KEY:-}  # hint: from acoustid.org/new-application
       - MUSICBRAINZ=${MUSICBRAINZ:-true}
-      # Optional llama.cpp server (OpenAI-compatible), used only to split messy
+      # Optional local llama.cpp server (OpenAI-compatible), used only to split messy
       # filenames; blank = skip. It can only copy names that are in the filename.
-      - LLM_URL=${LLM_URL:-}
-      - LLM_API_KEY=${LLM_API_KEY:-}
-      - LLM_MODEL=${LLM_MODEL:-}
+      - LLM_URL=${LLM_URL:-}  # hint: e.g. http://<host-ip>:8080
+      - LLM_API_KEY=${LLM_API_KEY:-}  # hint: blank if none
+      - LLM_MODEL=${LLM_MODEL:-}  # hint: blank for the only model
       - LLM_TIMEOUT=${LLM_TIMEOUT:-20}
     volumes:
-      - ./music:/music
+      - /mnt/sec/media/music:/music
     depends_on:
       - metube
     restart: unless-stopped
+    security_opt:
+      - apparmor=unconfined
+      - seccomp=unconfined
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
