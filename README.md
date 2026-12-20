@@ -1,8 +1,22 @@
+# metube-mod
+
+A modified [MeTube](https://github.com/alexta69/metube): MeTube behind an audio tagger
+that fills in title, artist and album and moves songs into the music library.
+
 ## Usage
 
-Deploy via docker compose. Settings come from environment variables; fill in
-`stack.env` and load it in Portainer (Stack → Environment variables → Load
-variables from .env file). Never commit real keys to this public repo.
+Deploy `metube-compose.yml` with docker compose. Settings come from environment
+variables; fill in `metube.env` and load it in Portainer (Stack → Environment
+variables → Load variables from .env file). Never commit real keys to this public repo.
+
+### Version
+
+The tagger shows its version and the MeTube version it runs on under its title
+(`metube-mod v1.0.0 · MeTube 2026.12.14`); `/tagger/version` returns the same as JSON.
+
+1. **Release:** bump `VERSION` in the PR; the build on `main` pushes
+   `ghcr.io/therepos/metube-mod:<version>`, `:latest` and `:<commit>`, and tags `v<version>`.
+2. **Local build:** shows `dev`.
 
 ### Auto-fill
 
@@ -22,7 +36,7 @@ cover singer; a version in the filename (remix, live…) must match.
 |---|---|---|
 | `ADMIN_PIN` | *(blank)* | PIN required to Move to library or Delete. Blank = anyone can. |
 | `ACOUSTID_KEY` | *(blank)* | Application key from acoustid.org/new-application. Blank = no fingerprinting. |
-| `LLM_URL` | *(blank)* | llama.cpp server, e.g. `http://192.168.0.222:8080`. Blank = no LLM. |
+| `LLM_URL` | *(blank)* | llama.cpp server, e.g. `http://<host-ip>:8080`. Blank = no LLM. |
 | `LLM_API_KEY` | *(blank)* | llama-server `--api-key`, if set. |
 | `LLM_MODEL` | *(blank)* | Model name/alias, if the server hosts several. |
 | `LLM_TIMEOUT` | `20` | Seconds to wait for the LLM. |
@@ -44,8 +58,9 @@ cover singer; a version in the filename (remix, live…) must match.
 │   └── img/
 │       └── default_cover.png   # Default cover art
 ├── Dockerfile
-├── docker-compose.yml
-├── stack.env               # Portainer environment variables template
+├── VERSION
+├── metube-compose.yml
+├── metube.env
 └── README.md
 ```
 

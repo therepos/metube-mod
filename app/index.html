@@ -51,6 +51,7 @@
     .drawer-header { padding: 4px 18px 12px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #eee; }
     .drawer-header h2 { font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
     .drawer-header .dot { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; }
+    .drawer-version { font-size: 11px; color: #9ca3af; margin-top: 2px; }
     .drawer-actions { display: flex; align-items: center; gap: 6px; }
     .btn-refresh { font: inherit; font-size: 12px; color: #666; background: #fff; border: 1px solid #e5e7eb; border-radius: 7px; padding: 5px 10px; cursor: pointer; }
     .btn-refresh:hover { color: #222; }
@@ -194,7 +195,10 @@
 <div class="drawer" id="drawer">
   <div class="drawer-handle"></div>
   <div class="drawer-header">
-    <h2>Audio tagger <span class="dot" id="drawer-dot"></span></h2>
+    <div>
+      <h2>Audio tagger <span class="dot" id="drawer-dot"></span></h2>
+      <div class="drawer-version" id="drawer-version"></div>
+    </div>
     <div class="drawer-actions">
       <button class="btn-refresh" id="refresh-btn" onclick="loadFiles()" title="Rescan downloads">&#8635; Refresh</button>
       <button class="drawer-close" onclick="toggleDrawer()">&times;</button>
@@ -702,8 +706,20 @@ function escAttr(s) {
     .replace(/>/g, '&gt;');
 }
 
+// Version line: this image's version and the MeTube version it runs on.
+async function loadVersion() {
+  try {
+    const v = await (await fetch('/tagger/version')).json();
+    const el = document.getElementById('drawer-version');
+    const mod = /^\d/.test(v.version) ? `v${v.version}` : v.version;
+    el.textContent = `metube-mod ${mod} · MeTube ${v.metube || '?'}`;
+    el.title = `metube-mod ${v.version}` + (v.build ? ` (build ${v.build}${v.date ? ', ' + v.date : ''})` : '');
+  } catch (e) {}
+}
+
 loadFiles();
 connectWS();
+loadVersion();
 </script>
 </body>
 </html>
