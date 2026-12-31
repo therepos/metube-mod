@@ -44,3 +44,14 @@ These apply in every therepos repo. This repo's own rules, outside this section,
 - Check each edit landed before reporting it.
 - In cloud sessions use `gh api repos/...`: `gh pr` and other GraphQL commands are blocked there.
 <!-- END shared -->
+
+## Version
+
+The tagger shows its version and the MeTube version it runs on under its title
+(`metube-mod v1.0.0 · MeTube 2026.12.14`); `/tagger/version` returns the same as JSON.
+
+1. **Release:** bump `VERSION` in the PR; the build on `main` pushes
+   `ghcr.io/therepos/metube-mod:<version>`, `:latest` and `:<commit>`, and tags `v<version>`.
+2. **Local build:** shows `dev`.
+
+Never commit real keys to this public repo: `metube.env` is filled in only in a downloaded copy.
